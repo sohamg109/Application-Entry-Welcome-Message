@@ -1,108 +1,65 @@
+
 import java.util.*;
 
 /**
- * UseCase4RoomSearch
+ * UseCase5BookingRequestQueue
  *
- * This class demonstrates read-only room search functionality.
- * It retrieves availability from inventory and displays only
- * available room types without modifying system state.
+ * This class demonstrates handling booking requests using a Queue
+ * to ensure First-Come-First-Served (FIFO) ordering.
+ * No inventory updates are performed at this stage.
  *
  * @author Soham
- * @version 4.0
+ * @version 5.0
  */
 
-// Abstract Room class (Domain Model)
-abstract class Room {
-    protected String roomType;
-    protected int beds;
-    protected double price;
+// Reservation class (represents a booking request)
+class Reservation {
+    private String guestName;
+    private String roomType;
 
-    public Room(String roomType, int beds, double price) {
+    public Reservation(String guestName, String roomType) {
+        this.guestName = guestName;
         this.roomType = roomType;
-        this.beds = beds;
-        this.price = price;
+    }
+
+    public String getGuestName() {
+        return guestName;
     }
 
     public String getRoomType() {
         return roomType;
     }
 
-    public abstract void displayDetails();
-}
-
-// Concrete Room Types
-class SingleRoom extends Room {
-    public SingleRoom() {
-        super("Single Room", 1, 2000.0);
-    }
-
-    public void displayDetails() {
-        System.out.println("Room Type: " + roomType);
-        System.out.println("Beds: " + beds);
-        System.out.println("Price: ₹" + price);
+    public void displayReservation() {
+        System.out.println("Guest: " + guestName + " | Requested Room: " + roomType);
     }
 }
 
-class DoubleRoom extends Room {
-    public DoubleRoom() {
-        super("Double Room", 2, 3500.0);
+// Booking Queue Manager
+class BookingRequestQueue {
+    private Queue<Reservation> queue;
+
+    public BookingRequestQueue() {
+        queue = new LinkedList<>();
     }
 
-    public void displayDetails() {
-        System.out.println("Room Type: " + roomType);
-        System.out.println("Beds: " + beds);
-        System.out.println("Price: ₹" + price);
-    }
-}
-
-class SuiteRoom extends Room {
-    public SuiteRoom() {
-        super("Suite Room", 3, 6000.0);
+    // Add booking request
+    public void addRequest(Reservation reservation) {
+        queue.offer(reservation);
+        System.out.println("Request added for " + reservation.getGuestName());
     }
 
-    public void displayDetails() {
-        System.out.println("Room Type: " + roomType);
-        System.out.println("Beds: " + beds);
-        System.out.println("Price: ₹" + price);
-    }
-}
+    // Display all requests in order
+    public void displayQueue() {
+        System.out.println("\n--- Booking Request Queue (FIFO Order) ---\n");
 
-// Inventory Class (Centralized State)
-class RoomInventory {
-    private Map<String, Integer> inventory;
+        if (queue.isEmpty()) {
+            System.out.println("No booking requests in queue.");
+            return;
+        }
 
-    public RoomInventory() {
-        inventory = new HashMap<>();
-        inventory.put("Single Room", 5);
-        inventory.put("Double Room", 0); // Example: unavailable
-        inventory.put("Suite Room", 2);
-    }
-
-    public int getAvailability(String roomType) {
-        return inventory.getOrDefault(roomType, 0);
-    }
-
-    public Map<String, Integer> getAllInventory() {
-        return inventory;
-    }
-}
-
-// Search Service (Read-only logic)
-class RoomSearchService {
-
-    public void searchAvailableRooms(List<Room> rooms, RoomInventory inventory) {
-
-        System.out.println("\n--- Available Rooms ---\n");
-
-        for (Room room : rooms) {
-            int available = inventory.getAvailability(room.getRoomType());
-
-            // Defensive check: show only available rooms
-            if (available > 0) {
-                room.displayDetails();
-                System.out.println("Available: " + available);
-                System.out.println("-----------------------------");
-            }
+        for (Reservation r : queue) {
+            r.displayReservation();
         }
     }
 }
@@ -114,24 +71,28 @@ public class ApplicationEntryWelcomeMessage {
 
         System.out.println("====================================");
         System.out.println("   Welcome to Book My Stay App");
-        System.out.println("   Hotel Booking System v4.0");
+        System.out.println("   Hotel Booking System v5.0");
         System.out.println("====================================");
 
-        // Initialize inventory
-        RoomInventory inventory = new RoomInventory();
+        // Initialize booking queue
+        BookingRequestQueue bookingQueue = new BookingRequestQueue();
 
-        // Initialize room objects (Domain layer)
-        List<Room> rooms = new ArrayList<>();
-        rooms.add(new SingleRoom());
-        rooms.add(new DoubleRoom());
-        rooms.add(new SuiteRoom());
+        // Simulating guest booking requests
+        Reservation r1 = new Reservation("Soham", "Single Room");
+        Reservation r2 = new Reservation("Nandana", "Suite Room");
+        Reservation r3 = new Reservation("Rahul", "Double Room");
 
-        // Search service (read-only)
-        RoomSearchService searchService = new RoomSearchService();
+        // Add requests to queue (FIFO)
+        bookingQueue.addRequest(r1);
+        bookingQueue.addRequest(r2);
+        bookingQueue.addRequest(r3);
 
-        // Perform search
-        searchService.searchAvailableRooms(rooms, inventory);
+        // Display queue (order preserved)
+        bookingQueue.displayQueue();
 
-        System.out.println("\nSearch completed successfully.");
+        System.out.println("\nAll requests are queued and waiting for processing.");
+        System.out.println("No rooms have been allocated yet.");
+
+        System.out.println("\nApplication terminated successfully.");
     }
 }
